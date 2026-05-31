@@ -1,0 +1,41 @@
+app:
+  name: Claude Assistant Bot
+  env: development
+  setup_complete: false
+
+database:
+  driver: sqlite  # oracle | sqlite
+  host: localhost
+  port: 1521
+  service_name: XEPDB1
+  user: claude_app
+  # password stored encrypted in DB configurations table after setup
+
+claude:
+  cli_path: claude
+  timeout_seconds: 300
+  max_prompt_chars: 200000
+
+workspace:
+  root: ../workspace
+  uploads: ../workspace/uploads
+  global_context: ../workspace/global/global.md
+  temp_ttl_hours: 24
+
+assistant:
+  default_system_prompt: |
+    You are a helpful, accurate AI assistant.
+    Follow user and project instructions when provided.
+  default_behavior: professional, concise, safety-conscious
+  memory_messages: 20
+
+security:
+  rate_limit_per_minute: 60
+  allowed_upload_extensions:
+    - .md
+    - .txt
+    - .markdown
+
+logging:
+  level: INFO
+  file: ../workspace/logs/app.log

@@ -1,0 +1,89 @@
+# Claude Assistant Bot — Docker deployment
+#
+# Quick start (SQLite, tables auto-created on API startup):
+#   cp .env.docker.example .env
+#   docker compose up --build
+#   Open http://localhost:8080/setup
+#
+# Oracle + SQLite option:
+#   docker compose --profile oracle up --build
+#   In setup wizard: Host=oracle, Port=1521, Service=XEPDB1, User/Password=claude_app
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: claude-assistant-api
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:///./data/app.db}
+      DB_MODE: ${DB_MODE:-sqlite}
+      DB_HOST: ${DB_HOST:-localhost}
+      DB_PORT: ${DB_PORT:-1521}
+      DB_SID: ${DB_SID:-}
+      DB_SERVICE_NAME: ${DB_SERVICE_NAME:-XEPDB1}
+      DB_USER: ${DB_USER:-claude_app}
+      DB_PASSWORD: ${DB_PASSWORD:-claude_app}
+      SETUP_COMPLETE: ${SETUP_COMPLETE:-false}
+      AUTO_INIT_DB: ${AUTO_INIT_DB:-true}
+      WORKSPACE_ROOT: /app/workspace
+      UPLOADS_DIR: /app/workspace/uploads
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    volumes:
+      - ./workspace:/app/workspace
+      - api-data:/app/data
+      - ./config:/app/config
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - claude-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: claude-assistant-web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - claude-net
+
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: claude-assistant-oracle
+    profiles: ["oracle"]
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-oracle}
+      APP_USER: ${DB_USER:-claude_app}
+      APP_USER_PASSWORD: ${DB_PASSWORD:-claude_app}
+    ports:
+      - "${DB_PORT:-1521}:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    networks:
+      - claude-net
+
+volumes:
+  api-data:
+  oracle-data:
+
+networks:
+  claude-net:
+    driver: bridge

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+backend/data/
+*.db
+
+# Node
+node_modules/
+frontend/dist/
+
+# Env & secrets
+.env
+config/config.yaml
+
+# Workspace runtime
+workspace/temp/*
+workspace/logs/*
+!workspace/global/
+!workspace/**/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

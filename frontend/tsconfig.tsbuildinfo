@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/client.ts","./src/features/admin/adminpage.tsx","./src/features/auth/welcomepage.tsx","./src/features/chat/chatpage.tsx","./src/features/chat/messagebubble.tsx","./src/features/setup/setupwizard.tsx","./src/hooks/usechatsocket.ts","./src/store/appstore.ts"],"errors":true,"version":"5.9.3"}

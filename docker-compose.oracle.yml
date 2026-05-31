@@ -1,0 +1,11 @@
+# Override for Oracle:  docker compose -f docker-compose.yml -f docker-compose.oracle.yml --profile oracle up --build
+
+services:
+  api:
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      DB_MODE: oracle
+      DB_HOST: oracle
+      DATABASE_URL: oracle+oracledb://${DB_USER:-claude_app}:${DB_PASSWORD:-claude_app}@oracle:1521/?service_name=${DB_SERVICE_NAME:-XEPDB1}
